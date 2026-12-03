@@ -1,0 +1,123 @@
+name: Spring REST Cucumber Selenium CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  api-tests:
+    name: API Automation Tests
+    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v6
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: Clean previous Cucumber reports
+        run: rm -rf api-automation/reports/cucumber-report
+
+      - name: Run API tests
+        env:
+          REQRES_API_KEY: ${{ secrets.REQRES_API_KEY }}
+        run: ./mvnw --batch-mode -pl api-automation -am clean test
+
+      - name: Verify API Cucumber HTML report
+        if: always()
+        run: |
+          REPORT="api-automation/reports/cucumber-report/api-cucumber.html"
+          if [ -f "$REPORT" ]; then
+            echo "API Cucumber HTML report found."
+          else
+            echo "::error::API Cucumber HTML report not found at $REPORT"
+            exit 1
+          fi
+
+      - name: Upload API Surefire reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: api-surefire-reports
+          path: api-automation/target/surefire-reports/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload API Cucumber HTML report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: api-cucumber-report
+          path: api-automation/reports/cucumber-report/api-cucumber.html
+          if-no-files-found: warn
+          retention-days: 14
+
+  ui-tests:
+    name: UI Automation Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v6
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: Clean previous Cucumber reports
+        run: rm -rf ui-automation/reports/cucumber-report
+
+      - name: Run UI tests
+        run: >
+          ./mvnw --batch-mode -pl ui-automation -am clean test
+          -Dframework.ui.browser=chrome
+          -Dframework.ui.headless=true
+          -Dcucumber.execution.parallel.enabled=false
+          -Dcucumber.execution.parallel.config.fixed.parallelism=3
+          -Dcucumber.execution.parallel.config.fixed.max-pool-size=3
+
+      - name: Verify UI Cucumber HTML report
+        if: always()
+        run: |
+          REPORT="ui-automation/reports/cucumber-report/ui-cucumber.html"
+          if [ -f "$REPORT" ]; then
+            echo "UI Cucumber HTML report found."
+          else
+            echo "::error::UI Cucumber HTML report not found at $REPORT"
+            exit 1
+          fi
+
+      - name: Upload UI Surefire reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ui-surefire-reports
+          path: ui-automation/target/surefire-reports/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload UI Cucumber HTML report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ui-cucumber-report
+          path: ui-automation/reports/cucumber-report/ui-cucumber.html
+          if-no-files-found: warn
+          retention-days: 14

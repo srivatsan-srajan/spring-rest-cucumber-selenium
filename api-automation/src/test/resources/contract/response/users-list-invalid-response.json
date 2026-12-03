@@ -1,0 +1,14 @@
+{
+  "page": 1,
+  "per_page": 2,
+  "total": 12,
+  "total_pages": 6,
+  "data": [
+    {
+      "id": 1,
+      "first_name": "George",
+      "last_name": "Bluth",
+      "avatar": "https://reqres.in/img/faces/1-image.jpg"
+    }
+  ]
+}

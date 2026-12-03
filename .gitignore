@@ -1,0 +1,28 @@
+# Maven
+target/
+**/target/
+*.class
+
+# IDE
+.idea/
+*.iml
+.project
+.classpath
+.settings/
+.metadata/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Generated test reports
+**/reports/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
