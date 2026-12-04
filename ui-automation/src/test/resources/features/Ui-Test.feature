@@ -1,5 +1,7 @@
+
 @ui
 Feature: Checkout items in the basket
+
   Please use home page of https://www.saucedemo.com/
 
   Scenario: Check item total cost and tax
@@ -29,9 +31,9 @@ Feature: Checkout items in the basket
     And I should see 3 items added to the shopping cart
 
     And I should see the following products in the shopping cart:
-      | Sauce Labs Backpack     |
-      | Sauce Labs Bolt T-Shirt |
-      | Sauce Labs Onesie       |
+      | Sauce Labs Backpack      |
+      | Sauce Labs Bolt T-Shirt  |
+      | Sauce Labs Onesie        |
 
     And I verify that the QTY count for each item should be 1
 
@@ -49,6 +51,12 @@ Feature: Checkout items in the basket
 
     And a Tax rate of 8 % is applied to the total
 
+    When the user finishes the checkout
+
+    Then the order confirmation message should be "Thank you for your order!"
+
+    And the order dispatch message should be "Your order has been dispatched, and will arrive just as fast as the pony can get there!"
+
 
   Scenario Outline: Login should be rejected for invalid credentials
 
@@ -61,7 +69,7 @@ Feature: Checkout items in the basket
     And I should remain on the login page
 
     Examples:
-      | username        | password     | error                                                                     |
+      | username       | password     | error                                                                    |
       | locked_out_user | secret_sauce | Epic sadface: Sorry, this user has been locked out.                        |
       | invalid_user    | invalid_pass | Epic sadface: Username and password do not match any user in this service |
       |                 | secret_sauce | Epic sadface: Username is required                                         |
@@ -77,7 +85,10 @@ Feature: Checkout items in the basket
       | standard_user | secret_sauce |
 
     And I add the following items to the basket
-      | Sauce Labs Backpack |
+      | Product Name        | Expected Price |
+      | Sauce Labs Backpack | 29.99          |
+
+    And I should see 1 items added to the shopping cart
 
     And I click on the shopping cart
 

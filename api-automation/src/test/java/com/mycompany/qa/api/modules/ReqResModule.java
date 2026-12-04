@@ -150,6 +150,12 @@ public class ReqResModule {
 
 		if (response.statusCode() == successStatus) {
 			contractValidator.validate(response, schema);
+		}else{
+			new AssertionError(
+					"Expected status code: " + successStatus
+							+ ", but received: " + response.statusCode()
+							+ "\nResponse body: " + response.asString()
+			);
 		}
 	}
 }

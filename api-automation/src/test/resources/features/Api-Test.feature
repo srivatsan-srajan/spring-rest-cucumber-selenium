@@ -44,6 +44,6 @@ Feature: API test
 
 
   Scenario: Should see the list of users with DELAYED RESPONSE
-    Given I wait for the user list to load
+    Given I wait for the user list to load with a delay of 3 seconds
     Then I should see that every user has a unique id
     And the response should take at least 3 seconds

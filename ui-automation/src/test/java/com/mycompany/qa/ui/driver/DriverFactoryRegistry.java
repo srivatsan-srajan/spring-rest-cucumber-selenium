@@ -3,6 +3,7 @@ package com.mycompany.qa.ui.driver;
 import java.util.Map;
 
 import com.mycompany.qa.driver.DriverFactory;
+import com.mycompany.qa.driver.DriverOptions;
 import org.openqa.selenium.WebDriver;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -14,14 +15,14 @@ public class DriverFactoryRegistry {
 	private static final Logger log =
 			LoggerFactory.getLogger(DriverFactoryRegistry.class);
 
-	private final Map<String, DriverFactory<WebDriver, Boolean>> factories;
+	private final Map<String, DriverFactory<WebDriver, DriverOptions>> factories;
 
 	public DriverFactoryRegistry(
-			Map<String, DriverFactory<WebDriver, Boolean>> factories) {
+			Map<String, DriverFactory<WebDriver, DriverOptions>> factories) {
 		this.factories = Map.copyOf(factories);
 	}
 
-	public DriverFactory<WebDriver, Boolean> getFactory(String browser) {
+	public DriverFactory<WebDriver, DriverOptions> getFactory(String browser) {
 
 		if (browser == null || browser.isBlank()) {
 			throw new IllegalArgumentException(
@@ -30,7 +31,7 @@ public class DriverFactoryRegistry {
 
 		String browserName = browser.trim().toLowerCase();
 
-		DriverFactory<WebDriver, Boolean> factory =
+		DriverFactory<WebDriver, DriverOptions> factory =
 				factories.get(browserName);
 
 		if (factory == null) {

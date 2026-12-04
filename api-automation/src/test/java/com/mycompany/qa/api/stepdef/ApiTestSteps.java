@@ -220,10 +220,9 @@ public class ApiTestSteps {
 		assertNotBlank(createdUser.getCreatedAt(), "Created timestamp should not be blank");
 	}
 
-	@Given("I wait for the user list to load")
-	public void waitForUserLoad() {
+	@Given("I wait for the user list to load with a delay of {int} seconds")
+	public void waitForUserLoad(int delayInSeconds) {
 
-		int delayInSeconds = 3;
 		int page = 1;
 
 		long startTime = System.nanoTime();

@@ -1,5 +1,8 @@
 package com.mycompany.qa.api.business;
 
+import org.springframework.stereotype.Component;
+
+@Component
 public class PaginationCalculator {
 
     public int calculateTotalPages(int totalRecords, int pageSize) {

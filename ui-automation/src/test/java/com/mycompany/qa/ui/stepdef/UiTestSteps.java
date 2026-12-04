@@ -1,6 +1,8 @@
 package com.mycompany.qa.ui.stepdef;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.math.BigDecimal;
@@ -95,14 +97,25 @@ public class UiTestSteps {
 
 		List<Map<String, String>> products = dataTable.asMaps();
 
+		assertFalse(
+				products.isEmpty(),
+				"At least one product must be provided");
+
 		context.getSelectedProducts().clear();
 		context.getExpectedProductPrices().clear();
 
 		for (Map<String, String> product : products) {
 
 			String productName = product.get("Product Name");
-			BigDecimal expectedPrice =
-					new BigDecimal(product.get("Expected Price"));
+			String price = product.get("Expected Price");
+
+			assertNotNull(productName, "Product Name cannot be null");
+			assertFalse(productName.isBlank(), "Product Name cannot be empty");
+
+			assertNotNull(price, "Expected Price cannot be null");
+			assertFalse(price.isBlank(), "Expected Price cannot be empty");
+
+			BigDecimal expectedPrice = new BigDecimal(price);
 
 			context.getSelectedProducts().add(productName);
 			context.getExpectedProductPrices().put(productName, expectedPrice);
@@ -151,6 +164,7 @@ public class UiTestSteps {
 			context.getExpectedProductPrices().remove(product);
 		}
 	}
+
 	@Then("I should see the following products in the shopping cart:")
 	public void verifyProductsInShoppingCart(DataTable dataTable) {
 
@@ -227,12 +241,14 @@ public class UiTestSteps {
 			String productName = entry.getKey();
 			BigDecimal expectedPrice = entry.getValue();
 			BigDecimal actualPrice = actualPrices.get(productName);
+
+			assertNotNull(actualPrice, "Missing displayed price for: " + productName);
+
 			assertTrue(
 					expectedPrice.compareTo(actualPrice) == 0,
 					"Incorrect price for product: " + productName
 							+ " Expected: " + expectedPrice
-							+ " Actual: " + actualPrice
-			);
+							+ " Actual: " + actualPrice);
 		}
 
 		BigDecimal expectedSubtotal =
@@ -248,8 +264,7 @@ public class UiTestSteps {
 				"Checkout subtotal mismatch. Expected: "
 						+ expectedSubtotal
 						+ " Actual: "
-						+ actualSubtotal
-		);
+						+ actualSubtotal);
 	}
 
 	@Then("a Tax rate of {int} % is applied to the total")
@@ -274,8 +289,7 @@ public class UiTestSteps {
 				"Displayed tax mismatch. Expected: "
 						+ expectedTax
 						+ " Actual: "
-						+ actualTax
-		);
+						+ actualTax);
 
 		BigDecimal actualTotal = checkoutPage.getTotal();
 
@@ -284,7 +298,25 @@ public class UiTestSteps {
 				"Displayed total mismatch. Expected: "
 						+ expectedTotal
 						+ " Actual: "
-						+ actualTotal
-		);
+						+ actualTotal);
+	}
+
+	@When("the user finishes the checkout")
+	public void completeCheckout() {
+		checkoutPage.finishCheckout();
+	}
+
+	@Then("the order confirmation message should be {string}")
+	public void verifyOrderConfirmation(String expectedMessage) {
+		assertEquals(
+				expectedMessage,
+				checkoutPage.getConfirmationMessage());
+	}
+
+	@Then("the order dispatch message should be {string}")
+	public void verifyOrderDispatchMessage(String expectedMessage) {
+		assertEquals(
+				expectedMessage,
+				checkoutPage.getDispatchMessage());
 	}
 }

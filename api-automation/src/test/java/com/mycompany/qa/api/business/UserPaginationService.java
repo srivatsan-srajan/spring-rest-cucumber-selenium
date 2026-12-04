@@ -22,8 +22,8 @@ public class UserPaginationService {
 
     private final PaginationCalculator paginationCalculator;
 
-    public UserPaginationService() {
-        this.paginationCalculator = new PaginationCalculator();
+    public UserPaginationService(PaginationCalculator paginationCalculator) {
+        this.paginationCalculator = paginationCalculator;
     }
 
     public UserListResponse getAllUsers(
@@ -107,12 +107,18 @@ public class UserPaginationService {
                             + allUsers.size());
         }
 
-        firstPage.setData(allUsers);
+        UserListResponse combinedResponse = new UserListResponse();
+
+        combinedResponse.setPage(firstPage.getPage());
+        combinedResponse.setPerPage(firstPage.getPerPage());
+        combinedResponse.setTotal(firstPage.getTotal());
+        combinedResponse.setTotalPages(firstPage.getTotalPages());
+        combinedResponse.setData(allUsers);
 
         logger.info(
                 "Completed user pagination | total users retrieved={}",
                 allUsers.size());
 
-        return firstPage;
+        return combinedResponse;
     }
 }

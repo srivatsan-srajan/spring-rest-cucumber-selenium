@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verifyNoInteractions;
 
+import com.mycompany.qa.api.business.PaginationCalculator;
 import com.mycompany.qa.api.business.UserPaginationService;
 import com.mycompany.qa.api.modules.ReqResModule;
 import org.junit.jupiter.api.BeforeEach;
@@ -25,7 +26,7 @@ class ReqResModuleContractTest {
         reqResModule = new ReqResModule(
                 apiClient,
                 ContractTestSupport.validator(),
-                new UserPaginationService());
+                new UserPaginationService(new PaginationCalculator()));
     }
 
     @Test

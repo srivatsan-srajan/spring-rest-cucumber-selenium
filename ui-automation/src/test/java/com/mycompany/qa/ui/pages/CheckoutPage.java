@@ -32,6 +32,11 @@ public class CheckoutPage extends BasePage {
 	private final By total = By.cssSelector("[data-test='total-label']");
 	private final By checkoutError = By.cssSelector("[data-test='error']");
 
+	private By finishButton = By.id("finish");
+	private By confirmationHeader = By.cssSelector("[data-test='complete-header']");
+	private By confirmationText = By.cssSelector("[data-test='complete-text']");
+
+
 	public CheckoutPage(WebDriver driver, UiFrameworkProperties properties) {
 		super(driver, properties);
 	}
@@ -112,4 +117,16 @@ public class CheckoutPage extends BasePage {
 	private BigDecimal amount(String text) {
 		return new BigDecimal(text.replaceAll("[^0-9.]", ""));
 	}
+	public void finishCheckout() {
+		click(finishButton);
+	}
+
+	public String getConfirmationMessage() {
+		return text(confirmationHeader);
+	}
+
+	public String getDispatchMessage() {
+		return text(confirmationText);
+	}
+
 }

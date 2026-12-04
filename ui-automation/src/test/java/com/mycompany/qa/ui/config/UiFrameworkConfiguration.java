@@ -1,6 +1,7 @@
 package com.mycompany.qa.ui.config;
 
 import com.mycompany.qa.driver.DriverFactory;
+import com.mycompany.qa.driver.DriverOptions;
 import com.mycompany.qa.ui.driver.DriverFactoryRegistry;
 
 import org.openqa.selenium.WebDriver;
@@ -20,12 +21,18 @@ public class UiFrameworkConfiguration {
             DriverFactoryRegistry registry,
             UiFrameworkProperties properties) {
 
-        DriverFactory<WebDriver, Boolean> factory =
+        DriverFactory<WebDriver, DriverOptions> factory =
                 registry.getFactory(properties.getBrowser());
 
-        WebDriver driver = factory.createDriver(properties.isHeadless());
 
-        driver.manage().window().maximize();
+        DriverOptions options =
+                DriverOptions.local(properties.isHeadless());
+
+        WebDriver driver = factory.createDriver(options);
+
+        if (!properties.isHeadless()) {
+            driver.manage().window().maximize();
+        }
 
         return driver;
     }
